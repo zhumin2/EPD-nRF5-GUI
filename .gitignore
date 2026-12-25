@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# 本地运行偏好（含设备 MAC 地址，请勿入库）
+settings.json
+
+# WorkBuddy 本地画布/媒体引用文件
+*.miora
+
+# 临时测试与日志
+_test_*_tmp.py
+*.log
