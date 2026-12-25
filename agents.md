@@ -8,6 +8,8 @@
 ## 1. 项目概览
 
 - **性质**：`tsl0922/EPD-nRF5` 固件（nRF51/nRF52 蓝牙电子墨水屏日历）的 Windows 桌面管理程序。
+- **作者 / 项目地址 / 版本**：zhumin2 · https://github.com/zhumin2/EPD-nRF5-GUI · 1.0.0
+  （`epd_gui.py` 顶部 `APP_*` 常量与 `EPD-nRF5-GUI.spec` 的 `VSVersionInfo` 需保持同步）
 - **技术栈**：Python 3.11 + tkinter/ttk + Pillow + `bleak` + `windnd`（Windows 拖放）。
 - **目标设备**：用户手头为 **4.2 寸 400×300 黑白红三色屏，driver=`03`（UC8176），`threeColor`**；
   程序同时兼容固件支持的其它尺寸/驱动（400×300、800×480、UC8159/SSD16xx 等）。

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import tkinter as tk
+import webbrowser
 from tkinter import filedialog, messagebox, ttk
 
 # epd_config_t 字段顺序（EPD/EPD_config.h），共 13 字节
@@ -203,3 +204,47 @@ def open_playlist_dialog(app) -> None:
     ttk.Button(bar, text="关闭", command=win.destroy, width=10).pack(
         side=tk.RIGHT)
     app.playlist_status = status
+
+
+def open_about_dialog(app, info: dict) -> None:
+    """显示程序署名、版本、作者与 GitHub 项目地址。"""
+    win = tk.Toplevel(app.root)
+    win.title("关于 墨水屏管理器")
+    win.resizable(False, False)
+    win.transient(app.root)
+    win.grab_set()
+
+    def link_row(parent, label, url, row):
+        ttk.Label(parent, text=label + ":").grid(
+            row=row, column=0, sticky="e", padx=(16, 6), pady=4)
+        link = tk.Label(parent, text=url, fg="#0645ad", cursor="hand2",
+                        font=("Segoe UI", 9, "underline"))
+        link.grid(row=row, column=1, columnspan=2, sticky="w")
+        link.bind("<Button-1>", lambda e, u=url: webbrowser.open(u))
+        ttk.Button(parent, text="复制", width=6,
+                   command=lambda u=url: (
+                       win.clipboard_clear(), win.clipboard_append(u),
+                       messagebox.showinfo("已复制", u, parent=win))
+                   ).grid(row=row, column=3, padx=(8, 16))
+
+    ttk.Label(win, text="墨水屏管理器 · EPD-nRF5",
+              font=("Segoe UI", 13, "bold")).grid(
+        row=0, column=0, columnspan=4, padx=16, pady=(16, 4), sticky="w")
+    ttk.Label(win, text="版本 %s  |  作者: %s" %
+              (info["version"], info["author"]),
+              foreground="#555").grid(
+        row=1, column=0, columnspan=4, padx=16, sticky="w")
+
+    link_row(win, "项目地址", info["github"], 2)
+    link_row(win, "上游固件", info["firmware"], 3)
+
+    ttk.Label(win, text="适配 tsl0922/EPD-nRF5 蓝牙电子墨水屏固件协议\n"
+                        "开源许可: GPL-3.0（与上游固件一致）",
+              foreground="#555", justify=tk.LEFT).grid(
+        row=4, column=0, columnspan=4, padx=16, pady=(12, 4), sticky="w")
+    ttk.Button(win, text="关闭", width=10, command=win.destroy).grid(
+        row=5, column=3, padx=(0, 16), pady=(6, 14), sticky="e")
+    win.update_idletasks()
+    x = app.root.winfo_rootx() + (app.root.winfo_width() - win.winfo_width()) // 2
+    y = app.root.winfo_rooty() + (app.root.winfo_height() - win.winfo_height()) // 2
+    win.geometry("+%d+%d" % (max(0, x), max(0, y)))

@@ -3,6 +3,9 @@
 epd_gui.py — EPD-nRF5 蓝牙墨水屏管理程序（tkinter 桌面 GUI）
 
 配套固件仓库: https://github.com/tsl0922/EPD-nRF5
+作者: zhumin2
+项目地址: https://github.com/zhumin2/EPD-nRF5-GUI
+
 默认针对 4.2 寸 (400x300) 墨水屏，同时兼容固件支持的其它尺寸/驱动。
 
 运行:
@@ -16,6 +19,7 @@ import queue
 import threading
 import time
 import tkinter as tk
+import webbrowser
 from concurrent.futures import ThreadPoolExecutor
 from tkinter import filedialog, messagebox, ttk
 from typing import Dict, Optional, Tuple
@@ -23,7 +27,7 @@ from typing import Dict, Optional, Tuple
 from PIL import Image, ImageTk
 
 from epd_ble import BleController
-from epd_dialogs import open_config_dialog, open_playlist_dialog
+from epd_dialogs import open_about_dialog, open_config_dialog, open_playlist_dialog
 from epd_faces import (RED as FACE_RED, KIND_LABELS, face_pixels, get_face,
                        list_faces, render_face)
 from epd_image import (ALGORITHMS, MODES, load_source_image,
@@ -90,12 +94,20 @@ ALG_LABELS = {
 PREVIEW_MAX = (520, 400)  # 预览显示上限
 MIN_SCALE, MAX_SCALE = 0.2, 8.0  # 取景缩放范围
 
+# 程序署名信息（与 EPD-nRF5-GUI.spec 的 Windows 版本资源保持一致）
+APP_VERSION = "1.0.0"
+APP_AUTHOR = "zhumin2"
+APP_GITHUB = "https://github.com/zhumin2/EPD-nRF5-GUI"
+APP_FIRMWARE = "https://github.com/tsl0922/EPD-nRF5"
+
 
 class App:
     def __init__(self, root: tk.Tk) -> None:
         self.root = root
-        self.root.title("墨水屏管理器 · EPD-nRF5 (4.2寸)")
-        self.root.geometry("1000x820")
+        self.root.title("墨水屏管理器 · EPD-nRF5 (4.2寸) — by %s" % APP_AUTHOR)
+        sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
+        root.geometry("%dx%d+20+20" % (min(1000, max(760, sw - 40)),
+                                       min(780, max(520, sh - 140))))
         self.root.minsize(760, 520)
 
         self.ble = BleController()
@@ -165,6 +177,19 @@ class App:
             style.theme_use("clam")
 
         root = self.root
+
+        # ---- 固定页脚：作者与 GitHub 项目地址 ----
+        footer = ttk.Frame(root, padding=(12, 4, 12, 6))
+        footer.pack(side=tk.BOTTOM, fill=tk.X)
+        ttk.Label(footer, text="作者: %s" % APP_AUTHOR,
+                  foreground="#555").pack(side=tk.LEFT)
+        self.link_label = tk.Label(
+            footer, text=APP_GITHUB, fg="#0645ad", cursor="hand2",
+            font=("Segoe UI", 9, "underline"))
+        self.link_label.pack(side=tk.LEFT, padx=(14, 0))
+        self.link_label.bind("<Button-1>", lambda e: self.open_github())
+        ttk.Button(footer, text="关于…", width=8,
+                   command=self.on_about).pack(side=tk.RIGHT)
 
         # ---- 可滚动的主容器：内容超出窗口时可上下滚动 ----
         outer = ttk.Frame(root)
@@ -406,6 +431,25 @@ class App:
         else:
             return
         self.main_canvas.yview_scroll(delta, "units")
+
+    # ------------------------------------------------------------------
+    # 署名 / 关于
+    # ------------------------------------------------------------------
+    def open_github(self) -> None:
+        """在默认浏览器打开项目 GitHub 页面。"""
+        try:
+            webbrowser.open(APP_GITHUB)
+            self._log("已打开项目地址: %s" % APP_GITHUB)
+        except Exception as exc:
+            messagebox.showinfo("项目地址", "%s\n\n%s" % (APP_GITHUB, exc))
+
+    def on_about(self) -> None:
+        open_about_dialog(self, {
+            "version": APP_VERSION,
+            "author": APP_AUTHOR,
+            "github": APP_GITHUB,
+            "firmware": APP_FIRMWARE,
+        })
 
     # ------------------------------------------------------------------
     # 设置持久化 / 拖放 / 日志导出

@@ -4,6 +4,9 @@
 协议完整复刻官方 Web Bluetooth 上位机。默认针对 **4.2 寸 (400×300)** 屏幕，
 同时兼容固件支持的其它尺寸与驱动。
 
+- **作者**：zhumin2
+- **项目地址**：https://github.com/zhumin2/EPD-nRF5-GUI
+- **当前版本**：1.0.0
 - 固件仓库：https://github.com/tsl0922/EPD-nRF5
 - 官方网页上位机：https://tsl0922.github.io/EPD-nRF5
 
@@ -78,6 +81,10 @@ python -m PyInstaller --clean --noconfirm EPD-nRF5-GUI.spec
 
 - spec 中完整收集了 `winrt` 投影包与 `_table.pywinrt`（bleak 3.x 的 Windows BLE 后端），
   否则冻结后扫描/连接会失败；已实测冻结环境使用 `BleakScannerWinRT` 并成功扫描到设备。
+- 窗口标题带作者署名，主界面底部固定显示作者与可点击的 GitHub 项目地址，
+  右下角「关于…」按钮可查看版本、作者、项目地址与上游固件仓库（支持一键复制/打开链接）
+- Windows 文件属性（版本资源）中写入了 `CompanyName=zhumin2`、`ProjectURL`、
+  `Comments`、`LegalCopyright`（GPL-3.0）等字段，右键 exe → 属性 → 详细信息即可查看
 - `settings.json` 保存在 **exe 所在目录**（不是临时解压目录）。从源码版迁移时，
   把原来的 `settings.json` 复制到 exe 旁即可恢复设备地址、驱动与表盘偏好。
 - `build/`、`dist/` 已加入 `.gitignore`，不入库；可把 `EPD-nRF5-GUI.exe` 与
@@ -180,13 +187,13 @@ python -m PyInstaller --clean --noconfirm EPD-nRF5-GUI.spec
 | `epd_faces.py` | 11 种黑白红时钟 / 日历表盘版面渲染 |
 | `epd_settings.py` | 本地偏好持久化（settings.json） |
 | `表盘样式总览.png` | 全部版面的效果预览图 |
-| `epd_dialogs.py` | 完整配置对话框与批量轮播窗口 |
+| `epd_dialogs.py` | 完整配置对话框、批量轮播窗口与「关于」对话框 |
 | `agents.md` | 面向 AI Agent 的项目交接文档（协议、架构、踩坑记录） |
 | `settings.json` | 运行时自动生成的偏好文件（含设备 MAC，已加入 `.gitignore`，不入库） |
 | `requirements.txt` | Python 依赖（含可选拖放支持 `windnd`） |
 | `run.bat` | Windows 一键启动脚本 |
 | `LICENSE` | GPL-3.0（与上游 EPD-nRF5 一致） |
-| `EPD-nRF5-GUI.spec` | PyInstaller 单文件打包配置 |
+| `EPD-nRF5-GUI.spec` | PyInstaller 单文件打包配置（含 winrt 收集与 Windows 版本资源/署名） |
 | `assets/icon.ico` | 应用图标（黑白红墨水屏） |
 | `.gitignore` / `.gitattributes` | 忽略本地设置与构建产物；保证 `run.bat` 检出为 CRLF |
 
