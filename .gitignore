@@ -12,4 +12,10 @@ settings.json
 
 # 临时测试与日志
 _test_*_tmp.py
+_ble_selftest.*
+_exe_*.png
 *.log
+
+# PyInstaller 构建产物（spec 与图标入库，产物不入库）
+build/
+dist/

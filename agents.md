@@ -34,7 +34,18 @@
 | `表盘样式总览.png` | 11 种版面效果图（供视觉核对） |
 | `agents.md` | 本交接文档 |
 | `LICENSE` | GPL-3.0（与上游 EPD-nRF5 一致，移植了上游 JS 算法） |
-| `.gitignore` | 排除 `__pycache__`、`settings.json`、`*.miora`、临时测试文件 |
+| `.gitignore` | 排除 `__pycache__`、`settings.json`、`*.miora`、`build/`、`dist/`、临时测试文件 |
+| `.gitattributes` | `*.bat text eol=crlf`，保证 `run.bat` 在 Windows 检出为 CRLF |
+| `EPD-nRF5-GUI.spec` | PyInstaller 单文件打包配置（`--collect-all winrt`） |
+| `assets/icon.ico` | 应用图标 |
+
+### 打包为 exe
+- `python -m PyInstaller --clean --noconfirm EPD-nRF5-GUI.spec` → `dist/EPD-nRF5-GUI.exe`（约 31 MB）。
+- **关键坑**：bleak 3.x 在 Windows 依赖 `winrt` 投影包与 `_table.pywinrt` 运行时按名加载，
+  必须 `collect_all('winrt')` + 显式 hiddenimports，否则冻结后 BLE 扫描/连接失败；
+  已用独立自检 exe 验证 `BleakScannerWinRT` 可用且能扫到设备。
+- `epd_settings.settings_path()` 在 `sys.frozen` 时用 `sys.executable` 所在目录，
+  使 `settings.json` 与 exe 同目录持久化（不能用 `__file__`，onefile 下指向临时解压目录）。
 | `settings.json` | 运行时生成，含设备 MAC / 本地偏好；**加入 .gitignore，不上传** |
 
 ---

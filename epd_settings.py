@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 from typing import Any, Dict
 
 DEFAULTS: Dict[str, Any] = {
@@ -40,8 +41,13 @@ def default_settings() -> Dict[str, Any]:
 
 
 def settings_path() -> str:
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                        "settings.json")
+    # 单文件 exe 冻结运行时 __file__ 指向临时解压目录，必须用 exe 所在目录
+    # 才能把用户偏好持久化下来；源码运行时仍放在脚本目录。
+    if getattr(sys, "frozen", False):
+        base = os.path.dirname(os.path.abspath(sys.executable))
+    else:
+        base = os.path.dirname(os.path.abspath(__file__))
+    return os.path.join(base, "settings.json")
 
 
 def load_settings(path: str = "") -> Dict[str, Any]:

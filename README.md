@@ -66,6 +66,23 @@ python epd_gui.py
 
 > 注意：`bleak` 依赖 Windows 的 BLE 支持，请使用系统自带蓝牙且确认蓝牙已开启。
 
+## 打包为独立 exe（无需安装 Python）
+
+已提供打包配置 `EPD-nRF5-GUI.spec` 与图标 `assets/icon.ico`，产物为
+`dist/EPD-nRF5-GUI.exe`（单文件，约 31 MB，双击即可运行）：
+
+```bat
+python -m pip install pyinstaller
+python -m PyInstaller --clean --noconfirm EPD-nRF5-GUI.spec
+```
+
+- spec 中完整收集了 `winrt` 投影包与 `_table.pywinrt`（bleak 3.x 的 Windows BLE 后端），
+  否则冻结后扫描/连接会失败；已实测冻结环境使用 `BleakScannerWinRT` 并成功扫描到设备。
+- `settings.json` 保存在 **exe 所在目录**（不是临时解压目录）。从源码版迁移时，
+  把原来的 `settings.json` 复制到 exe 旁即可恢复设备地址、驱动与表盘偏好。
+- `build/`、`dist/` 已加入 `.gitignore`，不入库；可把 `EPD-nRF5-GUI.exe` 与
+  `settings.json` 一起拷到任意 Windows 电脑使用。
+
 ## 使用方法
 
 1. 双击 `run.bat` 启动程序。
@@ -169,6 +186,9 @@ python epd_gui.py
 | `requirements.txt` | Python 依赖（含可选拖放支持 `windnd`） |
 | `run.bat` | Windows 一键启动脚本 |
 | `LICENSE` | GPL-3.0（与上游 EPD-nRF5 一致） |
+| `EPD-nRF5-GUI.spec` | PyInstaller 单文件打包配置 |
+| `assets/icon.ico` | 应用图标（黑白红墨水屏） |
+| `.gitignore` / `.gitattributes` | 忽略本地设置与构建产物；保证 `run.bat` 检出为 CRLF |
 
 ## 许可说明
 
